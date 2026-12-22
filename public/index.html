@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2e24">
+  <title>Krikbuzz Live</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to match</a>
+  <header class="top">
+    <h1>Krikbuzz <span>Live</span></h1>
+    <div id="conn" class="conn" role="status">Connecting…</div>
+    <button id="account" class="ghost" type="button">Log in</button>
+  </header>
+
+  <section class="board" aria-labelledby="board-title">
+    <h2 id="board-title" class="sr">Live score</h2>
+    <p id="teams" class="teams">Mumbai Monsoon vs Delhi Dynamos</p>
+    <div id="skeleton" class="skeleton">Loading the match…</div>
+    <div id="score" hidden>
+      <p class="runs"><span id="team"></span> <strong id="runs"></strong> <span id="overs"></span></p>
+      <p id="rates" class="rates"></p>
+      <ul id="batters" class="batters" aria-label="Batters"></ul>
+      <p id="bowler" class="bowler"></p>
+      <ol id="this-over" class="over" aria-label="This over"></ol>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Match sections">
+    <button role="tab" id="tab-live" aria-controls="live" aria-selected="true">Live</button>
+    <button role="tab" id="tab-predict" aria-controls="predict" aria-selected="false" tabindex="-1">Predict</button>
+    <button role="tab" id="tab-chat" aria-controls="chat" aria-selected="false" tabindex="-1">Chat</button>
+    <button role="tab" id="tab-ask" aria-controls="ask" aria-selected="false" tabindex="-1">Ask</button>
+    <button role="tab" id="tab-card" aria-controls="card" aria-selected="false" tabindex="-1">Card</button>
+  </div>
+
+  <main id="main">
+    <section id="live" role="tabpanel" aria-labelledby="tab-live" tabindex="0">
+      <div class="row">
+        <button id="alerts" class="ghost" type="button" aria-pressed="false">Wicket alerts: off</button>
+        <button id="simulate" class="ghost" type="button" hidden>Admin: bowl a ball</button>
+      </div>
+      <div id="summary" class="summary" hidden></div>
+      <p id="feed-empty" class="empty">Waiting for the first ball.</p>
+      <ol id="feed" class="feed" aria-label="Ball by ball, newest first"></ol>
+    </section>
+
+    <section id="predict" role="tabpanel" aria-labelledby="tab-predict" tabindex="0" hidden>
+      <h2 id="open-title">Next over</h2>
+      <p class="muted">Pick the runs. It locks when that over's first ball is bowled. Exact bucket 10 points, next bucket 3.</p>
+      <div class="buckets" role="group" aria-labelledby="open-title">
+        <button type="button" data-bucket="0-5">0–5<small>runs</small></button>
+        <button type="button" data-bucket="6-10">6–10<small>runs</small></button>
+        <button type="button" data-bucket="11+">11+<small>runs</small></button>
+      </div>
+      <p id="pick-status" class="notice" role="status"></p>
+      <h3>Your recent picks</h3>
+      <ul id="mine" class="list"></ul>
+      <h3>Leaderboard</h3>
+      <p id="board-empty" class="empty">No points yet. Be the first to predict an over.</p>
+      <table id="leaders" hidden><thead><tr><th scope="col">#</th><th scope="col">Fan</th><th scope="col">Points</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section id="chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0" hidden>
+      <p id="chat-empty" class="empty">No messages yet. Say something about that last over.</p>
+      <ul id="messages" class="messages" role="log" aria-label="Fan chat" tabindex="0"></ul>
+      <form id="chat-form" class="compose">
+        <label class="sr" for="chat-text">Message</label>
+        <input id="chat-text" maxlength="280" autocomplete="off" placeholder="Cheer your side" required>
+        <button type="submit">Send</button>
+      </form>
+      <p id="chat-status" class="notice" role="status"></p>
+    </section>
+
+    <section id="ask" role="tabpanel" aria-labelledby="tab-ask" tabindex="0" hidden>
+      <h2>Ask the match</h2>
+      <p class="muted">Answers come only from the balls bowled in this game.</p>
+      <div class="chips">
+        <button type="button">Who is the top scorer?</button>
+        <button type="button">What happened in the last over?</button>
+        <button type="button">What is the run rate?</button>
+      </div>
+      <form id="ask-form" class="compose">
+        <label class="sr" for="ask-text">Your question</label>
+        <input id="ask-text" maxlength="200" autocomplete="off" placeholder="How many sixes so far?" required>
+        <button id="voice" type="button" class="ghost" aria-label="Ask by voice" hidden>Mic</button>
+        <button type="submit">Ask</button>
+      </form>
+      <ul id="answers" class="list" aria-live="polite"></ul>
+    </section>
+
+    <section id="card" role="tabpanel" aria-labelledby="tab-card" tabindex="0" hidden>
+      <p id="card-note" class="notice"></p>
+      <div id="scorecard"><p class="empty">The scorecard appears after the first ball.</p></div>
+    </section>
+  </main>
+
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <h2 id="auth-title">Log in</h2>
+      <label id="name-field" hidden>Name <input name="name" maxlength="40" autocomplete="nickname"></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+      <p id="auth-error" class="error" role="alert"></p>
+      <button type="submit">Log in</button>
+      <button id="auth-switch" type="button" class="ghost">New here? Create an account</button>
+      <button id="auth-close" type="button" class="ghost">Keep watching</button>
+    </form>
+  </dialog>
+
+  <div id="announce" class="sr" aria-live="polite"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
