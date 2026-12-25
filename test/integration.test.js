@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { listen, range, startApp } from './helpers.js';
+import { createLlm } from '../src/ai/llm.js';
+import { createCommentator } from '../src/ai/commentary.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hasRedis = spawnSync('redis-server', ['--version']).status === 0;
@@ -52,6 +54,36 @@ test('only one of two instances runs the simulator', { skip: !hasRedis && 'redis
     await a.stop();
     redis.kill();
   }
+});
+
+test('a rate-limited task does not pause the other AI tasks', async () => {
+  const model = createServer((req, res) => {
+    let raw = '';
+    req.on('data', (c) => (raw += c));
+    req.on('end', () => {
+      if (raw.includes('commentator')) { res.statusCode = 429; return res.end(); }
+      res.end(JSON.stringify({ choices: [{ message: { content: 'BLOCK' } }] }));
+    });
+  });
+  await new Promise((r) => model.listen(0, '127.0.0.1', r));
+  const llm = createLlm({ LLM_BASE_URL: `http://127.0.0.1:${model.address().port}`, LLM_API_KEY: 'k', LLM_MODEL: 'stub' });
+  assert.equal(await llm.complete('commentator', 'x', { task: 'commentary' }), null);
+  assert.equal(await llm.complete('moderate', 'x', { task: 'moderation' }), 'BLOCK');
+  model.close();
+});
+
+test('commentary stays inside its per-minute budget and skips an empty room', async () => {
+  let calls = 0, watching = true;
+  const comment = createCommentator({
+    llm: { enabled: true, complete: async () => { calls++; return null; } },
+    store: { setCommentary() {} }, hub: { publish() {} }, perMinute: 2, watching: () => watching,
+  });
+  const ball = { seq: 1, bowler: 'a', striker: 'b', runs: 0, runsBat: 0 };
+  for (let i = 0; i < 5; i++) await comment(ball);
+  assert.equal(calls, 2);
+  watching = false;
+  await comment(ball);
+  assert.equal(calls, 2);
 });
 
 test('LLM: slow commentary never delays balls; moderation and grounding use the model', async () => {

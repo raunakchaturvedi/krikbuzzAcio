@@ -19,7 +19,7 @@ export async function summarise(state, number, llm) {
   const list = highlights(state, number);
   const template = `${sb.team} made ${sb.runs}/${sb.wickets} in ${sb.overs} overs.${number === 2 && state.result ? ` ${state.result}.` : ''}`;
   const facts = { team: sb.team, runs: sb.runs, wickets: sb.wickets, overs: sb.overs, result: number === 2 ? state.result : null, highlights: list };
-  const text = await llm.complete('Summarise this cricket innings in two short sentences using only the facts in the JSON. Add no other numbers or claims.', JSON.stringify(facts), { timeoutMs: 6000 });
+  const text = await llm.complete('Summarise this cricket innings in two short sentences using only the facts in the JSON. Add no other numbers or claims.', JSON.stringify(facts), { task: 'summary', timeoutMs: 6000 });
   const ok = text && text.length < 400 && isGrounded(text, facts);
   return { game: state.game, innings: number, text: ok ? text : template, source: ok ? 'ai' : 'template', highlights: list };
 }

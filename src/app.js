@@ -39,7 +39,11 @@ export async function createApp(env = process.env) {
     channel: 'krik',
     onMessage: (raw) => { const { matchId, msg } = JSON.parse(raw); hub.deliver(matchId, msg); },
   });
-  const comment = createCommentator({ llm, store, hub });
+  const comment = createCommentator({
+    llm, store, hub,
+    perMinute: Number(env.LLM_COMMENTARY_PER_MIN) || 20,
+    watching: () => Boolean(redis) || hub.size() > 0, // with replicas, fans may be on another instance
+  });
   const chatLimit = createLimiter({ limit: 5, windowMs: 10_000, redis });
   const askLimit = createLimiter({ limit: 10, windowMs: 60_000, redis });
   const loginLimit = createLimiter({ limit: 10, windowMs: 60_000, redis });
@@ -98,7 +102,7 @@ export async function createApp(env = process.env) {
       complete: s.complete,
       result: s.result,
       innings: s.innings.map((i) => ({
-        ...scoreboard(i), extras: i.extras, fallOfWickets: i.fallOfWickets,
+        ...scoreboard(i), extras: i.extras, fallOfWickets: i.fallOfWickets, overRuns: i.overRuns,
         batters: Object.values(i.batters), bowlers: Object.values(i.bowlers),
       })),
     });

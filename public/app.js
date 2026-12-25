@@ -286,10 +286,28 @@ function table(headers, rows) {
     el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c) => el('td', { textContent: c })))))));
 }
 
+/** Runs in each over as bars; red bars are overs where a wicket fell. */
+function overChart(innings) {
+  const max = Math.max(12, ...innings.overRuns);
+  return el('ol', { className: 'chart', ariaLabel: `${innings.team}, runs in each over` },
+    ...innings.overRuns.map((runs, i) => {
+      const wickets = innings.fallOfWickets.filter((w) => w.over === i + 1).length;
+      const bar = el('span', { className: wickets ? 'bar out' : 'bar' });
+      bar.style.height = `${Math.round((runs / max) * 80)}px`;
+      const label = `Over ${i + 1}: ${runs} runs${wickets ? `, ${wickets} wicket${wickets > 1 ? 's' : ''}` : ''}`;
+      return el('li', { title: label },
+        el('span', { className: 'sr', textContent: label }),
+        el('span', { ariaHidden: 'true', textContent: wickets ? `${runs} W` : runs }),
+        bar,
+        el('small', { ariaHidden: 'true', textContent: i + 1 }));
+    }));
+}
+
 function renderCard(card) {
   if (!card.innings.length) return;
   $('scorecard').replaceChildren(...card.innings.flatMap((i) => [
     el('h3', { textContent: `${i.team} ${i.runs}/${i.wickets} (${i.overs} ov)` }),
+    overChart(i),
     table(['Batter', 'R', 'B', '4s', '6s'], i.batters.map((b) => [`${b.name}, ${b.out ? b.how : 'not out'}`, b.runs, b.balls, b.fours, b.sixes])),
     table(['Bowler', 'O', 'R', 'W'], i.bowlers.map((b) => [b.name, `${Math.floor(b.balls / 6)}.${b.balls % 6}`, b.runs, b.wickets])),
     el('p', { className: 'muted', textContent: `Extras: wides ${i.extras.wide}, no-balls ${i.extras.noball}, byes ${i.extras.bye}, leg byes ${i.extras.legbye}` }),

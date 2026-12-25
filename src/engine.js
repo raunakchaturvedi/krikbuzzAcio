@@ -153,7 +153,7 @@ export function applyDelivery(state, d) {
     bat.out = true;
     bat.how = d.wicket.kind === 'run out' ? 'run out' : `${d.wicket.kind} b ${d.bowler}`;
     if (d.wicket.kind !== 'run out') bowl.wickets += 1;
-    inn.fallOfWickets.push({ wicket: inn.wickets, runs: inn.runs, overs: oversText(inn.legalBalls), player: d.striker });
+    inn.fallOfWickets.push({ wicket: inn.wickets, runs: inn.runs, overs: oversText(inn.legalBalls), over: overNumber, player: d.striker });
     inn.partnership = { runs: 0, balls: 0 };
     if (inn.wickets < 10) {
       inn.striker = TEAMS[inn.batting].batters[inn.nextBatter];

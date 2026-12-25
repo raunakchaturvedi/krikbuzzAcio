@@ -17,8 +17,9 @@ export function templateLine(b) {
 
 const SYSTEM = 'You are a cricket commentator. Write ONE lively line, at most 20 words, about the delivery in the JSON. Use only facts in the JSON. Do not add any number, name, shot direction statistic or milestone that is not there. No quotes, no hashtags.';
 
-export function createCommentator({ llm, store, hub, maxQueue = 3 }) {
+export function createCommentator({ llm, store, hub, maxQueue = 3, perMinute = 20, watching = () => true }) {
   let inFlight = 0;
+  let recent = []; // start times of model calls in the last minute
 
   function publish(ball, text, source) {
     store.setCommentary(ball.matchId, ball.seq, text, source);
@@ -27,14 +28,19 @@ export function createCommentator({ llm, store, hub, maxQueue = 3 }) {
 
   return async function comment(ball) {
     // When the model is slow or rate limited, fall back at once instead of queueing up.
-    if (!llm.enabled || inFlight >= maxQueue) return publish(ball, templateLine(ball), 'template');
+    // The budget leaves provider quota for moderation and Ask; an empty room spends none.
+    recent = recent.filter((t) => t > Date.now() - 60_000);
+    if (!llm.enabled || !watching() || inFlight >= maxQueue || recent.length >= perMinute) {
+      return publish(ball, templateLine(ball), 'template');
+    }
+    recent.push(Date.now());
     inFlight += 1;
     try {
       const facts = {
         bowler: ball.bowler, batter: ball.striker, runsOffBat: ball.runsBat, extras: ball.extras,
         extraType: ball.extraType, wicket: ball.wicket, over: ball.ballLabel,
       };
-      const line = (await llm.complete(SYSTEM, JSON.stringify(facts), { timeoutMs: 4000 }))?.split('\n')[0];
+      const line = (await llm.complete(SYSTEM, JSON.stringify(facts), { task: 'commentary', timeoutMs: 4000 }))?.split('\n')[0];
       if (line && line.length <= 200 && isGrounded(line, facts)) publish(ball, line, 'ai');
       else publish(ball, templateLine(ball), 'template');
     } finally {

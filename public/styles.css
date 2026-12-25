@@ -65,6 +65,10 @@ main { padding: 1rem; }
 .buckets button { min-height: 72px; font-size: 1.3rem; }
 .buckets small { display: block; font-size: .7rem; font-weight: 400; }
 .buckets button[aria-pressed='true'] { background: var(--flood); color: #13231d; opacity: 1; }
+.chart { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; align-items: flex-end; gap: 2px; font-size: .65rem; }
+.chart li { flex: 1; max-width: 2rem; min-width: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.chart .bar { width: 100%; min-height: 2px; background: var(--four); border-radius: 3px 3px 0 0; }
+.chart .bar.out { background: var(--wicket); }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: .4rem .25rem; border-bottom: 1px solid var(--line); }
 th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }

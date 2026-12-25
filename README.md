@@ -21,6 +21,7 @@ The `demo` match starts immediately and loops forever, one delivery every 2 seco
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates (or promotes) the admin at startup |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENROUTER_API_KEY` | Turns on the LLM |
 | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_BASE_URL`, `LLM_API_KEY` | Overrides for any OpenAI-compatible endpoint. Check the default model name against your provider's current list |
+| `LLM_COMMENTARY_PER_MIN` | AI commentary calls per minute (default 20); other balls get a template line |
 | `REDIS_URL` | Fan-out, simulator lease and rate limits across instances |
 | `TICK_MS` | Time between balls (max 3000) |
 | `SIMULATOR=off` | Balls only through the admin endpoint |

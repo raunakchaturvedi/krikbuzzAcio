@@ -163,7 +163,7 @@ Use "unsupported" unless one intent answers the question exactly, including ever
 export async function ask(state, question, llm) {
   let parsed = parseQuestion(question);
   if (!parsed && llm.enabled) {
-    const reply = await llm.complete(SYSTEM, JSON.stringify({ question, players }), { timeoutMs: 4000 });
+    const reply = await llm.complete(SYSTEM, JSON.stringify({ question, players }), { task: 'ask', timeoutMs: 4000 });
     try {
       const j = JSON.parse(reply.match(/\{[\s\S]*\}/)[0]);
       const needsPlayer = j.intent === 'batter' || j.intent === 'bowler';

@@ -27,6 +27,6 @@ const SYSTEM = 'You moderate a live cricket fan chat in India (English, Hindi, H
 
 export async function isAbusive(text, llm) {
   if (localBlock(text)) return true;
-  const verdict = await llm.complete(SYSTEM, JSON.stringify({ message: text }), { timeoutMs: 2500 });
+  const verdict = await llm.complete(SYSTEM, JSON.stringify({ message: text }), { task: 'moderation', timeoutMs: 2500 });
   return /^\W*block/i.test(verdict ?? ''); // model unavailable: the local filter's verdict stands
 }
